@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis notas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#151a28">
+<meta name="claude:search" content="Bloc de notas sin anuncios para el celular. Permite escribir, buscar, borrar y respaldar notas, y cambiar fondo, color, letra y tamaño.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lobster&family=Pacifico&family=Press+Start+2P&display=swap">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#1b2235;--soft:#5d667c;--acc:#3451c6;--font:system-ui,sans-serif;--size:17px;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root[data-t="oscuro"]{--bg:#151a28;--card:#20273a;--ink:#e9ecf5;--soft:#a2abc2;color-scheme:dark}
+:root[data-t="papel"]{--bg:#f6eebf;--card:#fdf8da;--ink:#2d2a17;--soft:#6c6541;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--size)/1.5 var(--font)}
+main{max-width:640px;margin:auto;padding:16px 16px 96px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.6em;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:10px;padding:8px 14px;cursor:pointer}
+input,textarea{width:100%;background:var(--card);border:0;border-radius:10px;padding:12px}
+textarea{min-height:55vh;resize:vertical}
+#buscar{margin:14px 0}
+.nota{display:block;width:100%;text-align:left;margin-bottom:10px;border:0;border-left:6px solid var(--c);overflow:hidden}
+.nota b,.nota span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nota span,p{color:var(--soft)}
+#nueva{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--acc);color:#fff;border:0;border-radius:30px;padding:14px 22px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.punto{width:34px;height:34px;border-radius:50%;padding:0}
+.punto[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+h1{font-family:Pacifico,cursive;font-weight:400;font-size:2em;color:var(--acc)}
+button{transition:transform .1s}button:active{transform:scale(.96)}
+#buscar{border-radius:30px;padding:12px 20px}
+.nota{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px;margin-bottom:12px;border-left-width:8px;box-shadow:0 4px 14px color-mix(in srgb,var(--c) 22%,transparent)}
+.nota div{min-width:0;flex:1}
+.nota img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.nota b{font-size:1.2em;line-height:1.7}
+#nueva{box-shadow:0 8px 20px color-mix(in srgb,var(--acc) 45%,transparent)}
+#foto{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:18px;margin-bottom:12px}
+#vista{font-size:1.7em;text-align:center;min-height:1.8em;line-height:1.8;overflow-wrap:anywhere}
+.grad{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.archivo{background:var(--card);border:1px dashed var(--acc);border-radius:10px;padding:8px 14px;cursor:pointer}
+.archivo input{position:absolute;opacity:0;width:1px;height:1px}
+.archivo:focus-within{outline:3px solid var(--acc)}
+.nota{flex-direction:column;align-items:stretch}
+.nota img{width:calc(100% + 28px);height:150px;margin:-14px -14px 0;border-radius:0;max-width:none}
+#foto{height:200px}
+#texto{min-height:45vh;background:var(--card);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#texto:empty::before{content:"Escribe aquí. Se guarda solo.";color:var(--soft)}
+.deco{display:inline-block;font-size:1.5em;font-weight:700;max-width:100%}
+dialog{width:min(100%,640px);margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:16px}
+dialog::backdrop{background:#0008}
+#muestra{background:var(--card);border-radius:18px 18px 4px 18px;padding:14px;margin-left:auto;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+.nota.fondo{position:relative;min-height:120px;justify-content:center}
+.nota.fondo img{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.nota.fondo::after{content:"";position:absolute;inset:0;background:#0007}
+.nota.fondo div{position:relative;z-index:1;flex:none;color:#fff;text-shadow:0 1px 4px #000}
+.nota.fondo span{color:#fff}.nota.fondo .grad{text-shadow:none}
+#avatar,.av{width:58px;height:58px;padding:0;border-radius:50%;overflow:hidden;flex:none;border:3px solid var(--acc)}
+#avatar img,.av img{display:block;width:100%;height:100%;object-fit:cover}
+.quien{flex:1;min-width:0}.quien span{color:var(--soft);font-size:.85em}
+.barra{justify-content:space-between}#puntos{font-weight:700;font-size:1.3em;line-height:1}
+#menu{width:min(92%,360px);margin:64px 12px auto auto;border-radius:18px}
+summary{padding:12px 4px;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+code{font-family:ui-monospace,monospace}
+#tapiz{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
+h1{display:inline-block}.quien h1{display:table}
+.simbolos{flex-wrap:nowrap;overflow-x:auto}.simbolos button{flex:none}#marcas{display:flex;gap:8px}
+#previa{font-size:1.8em;text-align:center;line-height:1.8;background:var(--card);border-radius:18px;padding:10px;margin-bottom:12px;overflow-wrap:anywhere}
+#crearOk{background:var(--acc);color:#fff;border:0;flex:1}
+.nuevo{display:inline-block;background:var(--acc);color:#fff;font-style:normal;font-size:.75em;font-weight:700;border-radius:20px;padding:2px 10px;margin-top:6px;text-shadow:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="lista">
+  <header><button id="avatar" aria-label="Mi perfil"><img id="av" alt=""></button><div class="quien"><h1>Mis notas</h1><span id="saludo"></span></div><button id="abrirAj">Ajustes</button></header>
+  <input id="buscar" type="search" placeholder="Buscar en tus notas" aria-label="Buscar">
+  <div id="items"></div>
+  <button id="nueva">+ Nueva nota</button>
+</section>
+<section id="editor" hidden>
+  <div class="fila barra"><button class="volver">Volver</button><button id="puntos" aria-label="Opciones de la nota">⋯</button></div>
+  <img id="foto" alt="Imagen de la nota" hidden>
+  <div id="vista"></div>
+  <dialog id="menu" aria-label="Opciones de la nota">
+    <details><summary>Cambiar nombre</summary><input id="titulo" placeholder="Título (o un número, como 1)" aria-label="Título"><div class="fila"><select id="letra" aria-label="Letra del título"><option value="">Letra normal</option><option value="Pacifico">Cursiva</option><option value="Lobster">Elegante</option><option value="Bungee">Gruesa</option><option value="Press Start 2P">Videojuego</option></select><select id="grad" aria-label="Degradado del título"><option value="">Sin degradado</option><option value="0">Atardecer</option><option value="1">Océano</option><option value="2">Neón</option><option value="3">Arcoíris</option></select></div></details>
+    <details><summary>Cambiar foto</summary><div class="fila"><label class="archivo">Elegir de la galería<input id="file" type="file" accept="image/*"></label><button id="quitar">Quitar imagen</button><select id="portada" aria-label="Posición de la portada"><option value="">Imagen dentro de la nota</option><option value="arriba">Imagen arriba</option></select><span id="aviso" role="status"></span></div></details>
+    <details><summary>Cambiar color</summary><div class="fila" id="colores"></div></details>
+    <details><summary>Descargar o compartir</summary><div class="fila"><button id="bajarNota">Para otro teléfono (app)</button><button id="bajarTxt">Texto para un amigo</button><span id="avisoD" role="status"></span></div></details>
+    <div class="fila"><button id="borrar">Borrar</button><button id="cerrarMenu">Listo</button></div>
+  </dialog>
+  <div class="fila simbolos"><button id="abrirDeco">✨ Texto decorado</button><span id="marcas"></span></div>
+  <div id="texto" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto"></div>
+  <dialog id="panel" aria-label="Texto decorado">
+    <div id="muestra"></div>
+    <div class="fila"><select id="dl" aria-label="Letra"><option value="">Letra normal</option><option value="Pacifico">Cursiva</option><option value="Lobster">Elegante</option><option value="Bungee">Gruesa</option><option value="Press Start 2P">Videojuego</option></select><select id="dg" aria-label="Degradado"><option value="0">Atardecer</option><option value="1">Océano</option><option value="2">Neón</option><option value="3">Arcoíris</option></select></div>
+    <input id="dt" placeholder="Escribe tu texto o número" aria-label="Tu texto">
+    <div class="fila"><button id="poner">Poner en la nota</button><button id="cerrar">Cerrar</button></div>
+  </dialog>
+</section>
+<dialog id="crear" aria-label="Nueva nota">
+  <h2>Nueva nota</h2>
+  <div id="previa"></div>
+  <input id="cn" placeholder="Nombre de la nota" aria-label="Nombre de la nota">
+  <div class="fila"><select id="cl" aria-label="Letra"></select><select id="cg" aria-label="Degradado"></select></div>
+  <div class="fila"><button id="crearOk">Crear nota</button><button id="crearNo">Cancelar</button></div>
+</dialog>
+<dialog id="perfil" aria-label="Mi perfil">
+  <input id="nombre" placeholder="Tu nombre" maxlength="24" aria-label="Tu nombre">
+  <div class="fila" id="avatares"></div>
+  <div class="fila"><label class="archivo">Foto de mi galería<input id="fotoPerfil" type="file" accept="image/*"></label><button id="cerrarPerfil">Listo</button><span id="avisoP" role="status"></span></div>
+</dialog>
+<section id="ajustes" hidden>
+  <button class="volver">Volver</button>
+  <h2>Personaliza</h2>
+  <div class="fila">Fondo <select id="t" aria-label="Fondo"><option value="claro">Claro</option><option value="oscuro">Oscuro</option><option value="papel">Papel amarillo</option></select></div>
+  <div class="fila">Letra <select id="font" aria-label="Letra"><option value="system-ui,sans-serif">Normal</option><option value="Georgia,serif">Clásica</option><option value="ui-monospace,monospace">Máquina</option></select></div>
+  <div class="fila">Tamaño <input id="size" type="range" min="14" max="24" aria-label="Tamaño de letra"></div>
+  <div class="fila">Color principal <input id="acc" type="color" style="width:60px;height:44px;padding:4px" aria-label="Color principal"></div>
+  <h2>Título “Mis notas”</h2>
+  <div class="fila"><select id="tl" aria-label="Letra del título"></select><select id="tg" aria-label="Degradado del título"></select></div>
+  <div class="fila">Color sólido <input id="tc" type="color" value="#3451c6" style="width:60px;height:44px;padding:4px" aria-label="Color del título"></div>
+  <h2>Fondo personalizado</h2>
+  <div class="fila"><label class="archivo">Elegir de la galería<input id="fotoFondo" type="file" accept="image/*"></label><button id="sinFondo">Quitar fondo</button><span id="avisoF" role="status"></span></div>
+  <h2>Cambiar de teléfono</h2>
+  <div class="fila"><button id="bajarTodo">Descargar todas mis notas</button><label class="archivo">Abrir archivo de notas<input id="abrirArchivo" type="file" accept=".json,application/json"></label><span id="avisoA" role="status"></span></div>
+  <h2>Respaldo</h2>
+  <p>Copia este texto y guárdalo en un lugar seguro. Para recuperar tus notas, pégalo aquí y toca Restaurar.</p>
+  <textarea id="resp" style="min-height:110px" aria-label="Respaldo"></textarea>
+  <div class="fila"><button id="copiar">Copiar</button><button id="rest">Restaurar</button><span id="msg" role="status"></span></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const C=['#3451c6','#1f8a70','#d99a00','#c23b68','#7a52c7'];
+const G=[['#ff7a18','#d6246e'],['#00a6c8','#3451c6'],['#d415e8','#00b894'],['#e5383b','#f4a100','#2a9d55','#3a6ff0','#8a3ffc']].map(c=>`linear-gradient(90deg,${c})`);
+function estilo(el,n){el.style.fontFamily=n.letra?`"${n.letra}",cursive`:'';el.classList.toggle('grad',!!G[n.grad]);el.style.setProperty('--g',G[n.grad]||'none')}
+G.push('linear-gradient(#fff,#fff)','linear-gradient(#000,#000)','linear-gradient(90deg,#fff,#777,#000)');
+['Blanco','Negro','Blanco y negro'].forEach((t,i)=>{for(const s of ['grad','dg'])$(s).add(new Option(t,4+i))});
+function deco(e,g,l){e.className='deco';e.contentEditable='false';e.dataset.g=g;e.dataset.l=l||'';estilo(e,{grad:g,letra:['Pacifico','Lobster','Bungee','Press Start 2P'].includes(l)?l:''})}
+function limpio(n){if(n.nodeType===3)return document.createTextNode(n.data);const ok=['DIV','BR','SPAN','P','B','I','S','CODE'].includes(n.nodeName),e=ok?document.createElement(n.nodeName):document.createDocumentFragment();if(n.nodeName==='SPAN'&&n.dataset.g!==undefined)deco(e,n.dataset.g,n.dataset.l);n.childNodes.forEach(c=>e.append(limpio(c)));return e}
+const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let notas=leer('notas',[]),aj=Object.assign({t:matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro',font:'system-ui,sans-serif',size:17,acc:'#3451c6'},leer('ajustes',{})),actual=null;
+const salvar=()=>{const ok=guardar('notas',notas);if(!ok)alerta('No se pudo guardar: quizá no hay espacio');return ok};
+function alerta(m){$('titulo').placeholder=m;$('msg').textContent=m}
+function aplicar(){const s=document.documentElement;s.dataset.t=aj.t;s.style.setProperty('--font',aj.font);s.style.setProperty('--size',aj.size+'px');s.style.setProperty('--acc',aj.acc);for(const k in aj)$(k).value=aj[k]}
+function ver(v){['lista','editor','ajustes'].forEach(i=>$(i).hidden=i!==v);$('borrar').textContent='Borrar';scrollTo(0,0)}
+function pintar(){
+  const q=$('buscar').value.toLowerCase(),l=notas.filter(n=>(n.titulo+' '+n.texto).toLowerCase().includes(q));
+  $('items').replaceChildren(...l.map(n=>{const b=document.createElement('button');b.className='nota';b.style.setProperty('--c',n.color);
+    const a=document.createElement('b'),s=document.createElement('span');a.textContent=n.titulo||'Sin título';estilo(a,n);s.textContent=n.texto||'Nota vacía';const d=document.createElement('div');d.append(a,s);if(n.nuevo){const et=document.createElement('em');et.className='nuevo';et.textContent='Nuevo';d.append(et)}b.append(d);if(n.img){const i=new Image();i.src=n.img;i.alt='';b.prepend(i);if(n.portada!=='arriba')b.classList.add('fondo')}b.onclick=()=>abrir(n);return b}));
+  if(!l.length){const p=document.createElement('p');p.textContent=q?'Ninguna nota coincide.':'Toca “Nueva nota” para escribir la primera.';$('items').append(p)}
+}
+function puntos(){$('colores').replaceChildren(...C.map(c=>{const b=document.createElement('button');b.className='punto';b.style.background=c;b.ariaLabel='Color';b.ariaPressed=actual.color===c;b.onclick=()=>{actual.color=c;salvar();puntos()};return b}))}
+function abrir(n){if(n.nuevo){delete n.nuevo;salvar()}actual=n;$('titulo').value=n.titulo;cursor=null;if(n.html)$('texto').replaceChildren(...[...new DOMParser().parseFromString(n.html,'text/html').body.childNodes].map(limpio));else $('texto').textContent=n.texto;$('letra').value=n.letra||'';$('grad').value=n.grad??'';$('aviso').textContent='';muestra();puntos();ver('editor')}
+function muestra(){$('vista').textContent=actual.titulo||'Sin nombre';estilo($('vista'),actual);$('foto').hidden=$('quitar').hidden=$('portada').hidden=!actual.img;$('portada').value=actual.portada||'';if(actual.img)$('foto').src=actual.img}
+for(const k of ['letra','grad'])$(k).onchange=e=>{actual[k]=e.target.value;salvar();muestra()};
+$('portada').onchange=e=>{actual.portada=e.target.value;salvar()};
+$('quitar').onclick=()=>{delete actual.img;salvar();muestra()};
+$('file').onchange=e=>{const f=e.target.files[0],n=actual;e.target.value='';if(!f)return;const falla=()=>$('aviso').textContent='No se pudo usar esa imagen';const r=new FileReader();r.onerror=falla;r.onload=()=>{const i=new Image();i.onerror=falla;i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const antes=n.img;n.img=c.toDataURL('image/jpeg',.75);if(salvar())$('aviso').textContent='';else{n.img=antes;$('aviso').textContent='No hay espacio para más imágenes'}muestra()};i.src=r.result};r.readAsDataURL(f)};
+
+let cursor=null;
+const escrito=()=>{const t=$('texto');actual.texto=t.innerText.replace(/\u200b/g,'').trim();actual.html=t.innerHTML;salvar()};
+function formato(){const s=getSelection(),t=s.anchorNode,o=s.anchorOffset;if(!s.isCollapsed||!t||t.nodeType!==3||!$('texto').contains(t))return;
+const m=t.data.slice(0,o).match(/(^|[\s\u200b])(```|\*|_|~)(?!\s)((?:(?!\2).)*?[^\s])\2$/);if(!m)return;
+const r=document.createRange();r.setStart(t,o-m[0].length+m[1].length);r.setEnd(t,o);r.deleteContents();
+const el=document.createElement({'*':'b','_':'i','~':'s','```':'code'}[m[2]]);el.textContent=m[3];r.insertNode(el);const z=document.createTextNode('\u200b');el.after(z);s.collapse(z,1)}
+$('texto').oninput=()=>{formato();escrito()};
+$('texto').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&$('texto').contains(s.anchorNode))cursor=s.getRangeAt(0).cloneRange()});
+const vistaDeco=()=>{const e=document.createElement('span');deco(e,$('dg').value,$('dl').value);e.textContent=$('dt').value||'Así se verá';$('muestra').replaceChildren(e)};
+for(const k of ['dt','dg','dl'])$(k).oninput=vistaDeco;
+$('abrirDeco').onclick=()=>{$('dt').value='';vistaDeco();$('panel').showModal()};
+$('cerrar').onclick=()=>$('panel').close();
+$('poner').onclick=()=>{if(!$('dt').value.trim())return $('dt').focus();const e=$('muestra').firstChild.cloneNode(true),esp=document.createTextNode('\u00a0');if(cursor&&$('texto').contains(cursor.startContainer)){cursor.deleteContents();cursor.insertNode(esp);cursor.insertNode(e);cursor.setStartAfter(esp);cursor.collapse(true)}else $('texto').append(e,esp);$('panel').close();escrito()};
+$('dt').onkeydown=e=>{if(e.key==='Enter')$('poner').click()};
+for(const k of ['titulo'])$(k).oninput=e=>{actual[k]=e.target.value;salvar();muestra()};
+$('borrar').onclick=e=>{if(e.target.textContent==='Borrar'){e.target.textContent='Toca otra vez para borrar';return}notas=notas.filter(n=>n!==actual);salvar();$('menu').close();pintar();ver('lista')};
+document.querySelectorAll('.volver').forEach(b=>b.onclick=()=>{notas=notas.filter(n=>n.titulo||n.texto||n.img);salvar();pintar();ver('lista')});
+$('buscar').oninput=pintar;
+$('abrirAj').onclick=()=>{$('resp').value=JSON.stringify(notas);$('msg').textContent='';ver('ajustes')};
+for(const k of ['t','font','size','acc'])$(k).oninput=e=>{aj[k]=e.target.value;guardar('ajustes',aj);aplicar()};
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('resp').value);alerta('Copiado')}catch{$('resp').select();alerta('Mantén presionado el texto y cópialo')}};
+$('rest').onclick=()=>{try{const d=JSON.parse($('resp').value);if(!Array.isArray(d))throw 0;
+  const nuevas=d.filter(x=>x&&typeof x.texto==='string'&&!notas.some(n=>n.titulo===x.titulo&&n.texto===x.texto)).map(x=>({titulo:String(x.titulo||''),texto:x.texto,color:C.includes(x.color)?x.color:C[0],letra:['Pacifico','Lobster','Bungee','Press Start 2P'].includes(x.letra)?x.letra:'',grad:G[x.grad]?x.grad:'',html:typeof x.html==='string'?x.html:undefined,portada:x.portada==='arriba'?'arriba':'',img:String(x.img||'').startsWith('data:image/')?x.img:undefined}));
+  notas.push(...nuevas);if(salvar())alerta('Notas restauradas: '+nuevas.length);else{notas.splice(notas.length-nuevas.length);alerta('No hay espacio para esas notas')}pintar()}catch{alerta('Ese texto no es un respaldo válido')}};
+const cara=(a,b,boca,extra='')=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><linearGradient id="f" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="100" height="100" fill="url(#f)"/><circle cx="35" cy="42" r="7" fill="#fff"/><circle cx="65" cy="42" r="7" fill="#fff"/><path d="${boca}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${extra}</svg>`);
+const CARAS=[cara('#ff7a18','#d6246e','M32 64q18 18 36 0'),cara('#00c2d1','#3451c6','M36 68h28'),cara('#d415e8','#00b894','M34 66q16 14 32-2'),cara('#222','#555','M32 64q18 16 36 0','<path d="M22 36h56" stroke="#fff" stroke-width="4"/>'),cara('#f4a100','#e5383b','M40 66a10 10 0 1 0 20 0a10 10 0 1 0-20 0')];
+let yo=Object.assign({nombre:'',foto:CARAS[0]},leer('perfil',{}));
+function miPerfil(){$('av').src=yo.foto;$('saludo').textContent=yo.nombre?'Hola, '+yo.nombre:'Toca la foto para tu perfil';$('nombre').value=yo.nombre}
+function usar(f){const antes=yo.foto;yo.foto=f;if(guardar('perfil',yo))$('avisoP').textContent='';else{yo.foto=antes;$('avisoP').textContent='No hay espacio para esa foto'}miPerfil()}
+$('avatares').append(...CARAS.map((c,i)=>{const b=document.createElement('button'),im=new Image();b.className='av';b.ariaLabel='Avatar '+(i+1);im.src=c;im.alt='';b.append(im);b.onclick=()=>usar(c);return b}));
+$('nombre').oninput=e=>{yo.nombre=e.target.value;guardar('perfil',yo);miPerfil()};
+$('fotoPerfil').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onerror=()=>$('avisoP').textContent='No se pudo usar esa imagen';i.onload=()=>{const l=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(i,(i.width-l)/2,(i.height-l)/2,l,l,0,0,256,256);usar(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(f)};
+$('avatar').onclick=()=>$('perfil').showModal();
+$('cerrarPerfil').onclick=()=>$('perfil').close();
+$('puntos').onclick=()=>{$('avisoD').textContent='';$('menu').showModal()};
+$('cerrarMenu').onclick=()=>$('menu').close();
+let tit=Object.assign({letra:'',grad:'',color:''},leer('tituloApp',{}));
+function miTitulo(){const h=document.querySelector('h1');estilo(h,tit);h.style.color=tit.color;$('tl').value=tit.letra;$('tg').value=tit.grad;if(tit.color)$('tc').value=tit.color}
+$('tl').append(...[...$('letra').options].map(o=>new Option(o.value?o.text:'Original',o.value)));
+$('tg').append(...[...$('grad').options].map(o=>new Option(o.text,o.value)));
+const cambiaTitulo=c=>{Object.assign(tit,c);guardar('tituloApp',tit);miTitulo()};
+$('tl').onchange=e=>cambiaTitulo({letra:e.target.value});
+$('tg').onchange=e=>cambiaTitulo({grad:e.target.value,color:''});
+$('tc').oninput=e=>cambiaTitulo({color:e.target.value,grad:''});
+const tapiz=document.createElement('div');tapiz.id='tapiz';document.body.prepend(tapiz);
+function miFondo(){const f=leer('fondo','');tapiz.style.backgroundImage=String(f).startsWith('data:image/')?`linear-gradient(color-mix(in srgb,var(--bg) 40%,transparent),color-mix(in srgb,var(--bg) 40%,transparent)),url("${f}")`:''}
+$('fotoFondo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const falla=()=>$('avisoF').textContent='No se pudo usar esa imagen';const r=new FileReader();r.onload=()=>{const i=new Image();i.onerror=falla;i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);$('avisoF').textContent=guardar('fondo',c.toDataURL('image/jpeg',.7))?'Fondo puesto':'No hay espacio para esa imagen';miFondo()};i.src=r.result};r.readAsDataURL(f)};
+$('sinFondo').onclick=()=>{guardar('fondo','');$('avisoF').textContent='';miFondo()};
+function marcar(m){const t=$('texto'),s=getSelection();t.focus();s.removeAllRanges();if(cursor&&t.contains(cursor.startContainer))s.addRange(cursor);else{s.selectAllChildren(t);s.collapseToEnd()}
+s.collapseToEnd();s.modify('extend','backward','lineboundary');const antes=s.toString();s.collapseToEnd();if(antes.replace(/[\s\u200b]/g,''))document.execCommand('insertLineBreak');
+if(m==='1.'){const v=[...t.innerText.matchAll(/^\s*(\d+)\./gm)].pop();m=(v?+v[1]+1:1)+'.'}
+if(m==='A)'){const v=[...t.innerText.matchAll(/^\s*([A-Y])\)/gm)].pop();m=(v?String.fromCharCode(v[1].charCodeAt(0)+1):'A')+')'}
+document.execCommand('insertText',false,m+' ')}
+$('marcas').append(...['1.','A)','•','➤','★','✔','☐','❤','✦'].map(m=>{const b=document.createElement('button');b.textContent=m;b.ariaLabel='Insertar '+m;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>marcar(m);return b}));
+function bajar(filename,data,aviso){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.json')?'application/json':'text/plain'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$(aviso).textContent='Revisa tu carpeta de Descargas'}
+const archivo=t=>(t||'nota').replace(/[\\/:*?"<>|.]/g,' ').trim().slice(0,40)||'nota';
+$('bajarNota').onclick=()=>bajar(archivo(actual.titulo)+'.misnotas.json',JSON.stringify([actual]),'avisoD');
+$('bajarTxt').onclick=()=>bajar(archivo(actual.titulo)+'.txt',(actual.titulo?actual.titulo+'\n\n':'')+actual.texto,'avisoD');
+$('bajarTodo').onclick=()=>bajar('todas-mis-notas.misnotas.json',JSON.stringify(notas),'avisoA');
+$('abrirArchivo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{$('resp').value=await f.text();$('rest').onclick();$('avisoA').textContent=$('msg').textContent}catch{$('avisoA').textContent='No se pudo abrir ese archivo'}};
+for(const [de,a] of [['letra','cl'],['grad','cg']])$(a).append(...[...$(de).options].map(o=>new Option(o.text,o.value)));
+const previa=()=>{$('previa').textContent=$('cn').value||'Así se verá';estilo($('previa'),{letra:$('cl').value,grad:$('cg').value})};
+for(const k of ['cn','cl','cg'])$(k).oninput=previa;
+$('nueva').onclick=()=>{$('cn').value=$('cl').value=$('cg').value='';previa();$('crear').showModal()};
+$('crearNo').onclick=()=>$('crear').close();
+$('crearOk').onclick=()=>{const t=$('cn').value.trim();if(!t)return $('cn').focus();notas.unshift({titulo:t,texto:'',color:C[0],letra:$('cl').value,grad:$('cg').value,nuevo:true});if(!salvar()){notas.shift();$('previa').textContent='No hay espacio para otra nota';return}$('crear').close();$('buscar').value='';pintar();scrollTo(0,0)};
+$('cn').onkeydown=e=>{if(e.key==='Enter')$('crearOk').click()};
+miFondo();miTitulo();miPerfil();aplicar();pintar();
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
